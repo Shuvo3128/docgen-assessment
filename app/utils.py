@@ -14,8 +14,8 @@ def calculate_total(items):
 
 
 def format_amount(amount):
-    """Format a money amount for display, e.g. 1500.5 -> '1,500.50'."""
-    return f"{int(amount):,}"
+    """Format a money amount with two decimal places."""
+    return f"{amount:,.2f}"
 
 
 def format_date(date_string):

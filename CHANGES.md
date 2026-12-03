@@ -32,3 +32,12 @@
 - Fix: Used Decimal for monetary calculations
   while preserving the existing return type.
 - Testing: Money precision test passed.
+
+## Bug 5: Incorrect amount formatting
+
+- Location: app/utils.py - format_amount()
+- Root cause: Converting amounts to integers removed
+  the decimal portion.
+- Fix: Used comma-separated formatting with two
+  decimal places.
+- Testing: Amount formatting test passed.
