@@ -89,3 +89,12 @@
 - Testing: Added regression tests for apostrophes
   and SQL injection attempts. All database and
   search security tests passed.
+
+## Bug 11: Missing amount in Word template
+
+- Location: templates/application_template.docx
+- Root cause: The template variable was misspelled
+  as item.amount_dispaly.
+- Fix: Corrected the template variable to
+  item.amount_display.
+- Testing: Template variable test passed.
