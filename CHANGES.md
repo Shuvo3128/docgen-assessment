@@ -23,3 +23,12 @@
   because of range(len(items) - 1).
 - Fix: Changed the loop to include all items.
 - Testing: Total calculation test passed.
+
+## Bug 4: Money calculation precision
+
+- Location: app/utils.py - calculate_total()
+- Root cause: Floating-point arithmetic caused
+  inaccurate monetary totals.
+- Fix: Used Decimal for monetary calculations
+  while preserving the existing return type.
+- Testing: Money precision test passed.
