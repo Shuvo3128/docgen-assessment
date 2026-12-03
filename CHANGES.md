@@ -58,3 +58,12 @@
   address caused an exception.
 - Fix: Used a safe empty-string fallback.
 - Testing: Optional address test passed.
+
+## Bug 8: Applicant data leakage
+
+- Location: app/services.py - build_context()
+- Root cause: A mutable default dictionary was shared
+  across multiple function calls.
+- Fix: Replaced the mutable default argument with
+  None and initialized a fresh dictionary when needed.
+- Testing: Applicant data isolation test passed.
