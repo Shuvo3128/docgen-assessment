@@ -76,3 +76,16 @@
 - Fix: Corrected the order of applicant_name and
   file_path in the INSERT statement parameters.
 - Testing: Both existing database tests passed.
+
+## Bug 10: SQL injection vulnerability (Hidden Bug)
+
+- Location: app/db.py - search_documents()
+- Root cause: User input was directly interpolated
+  into the SQL query.
+- Fix: Replaced string interpolation with a
+  parameterized SQL query.
+- Security: Prevented SQL injection through the
+  applicant name search.
+- Testing: Added regression tests for apostrophes
+  and SQL injection attempts. All database and
+  search security tests passed.
