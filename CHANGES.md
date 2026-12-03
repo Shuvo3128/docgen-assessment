@@ -50,3 +50,11 @@
 - Fix: Used SHA-256 hashing to generate distinct
   filenames for different non-ASCII names.
 - Testing: Filename tests passed.
+
+## Bug 7: Optional address handling
+
+- Location: app/services.py - build_context()
+- Root cause: Calling strip() on a missing or None
+  address caused an exception.
+- Fix: Used a safe empty-string fallback.
+- Testing: Optional address test passed.
