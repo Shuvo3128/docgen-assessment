@@ -67,3 +67,12 @@
 - Fix: Replaced the mutable default argument with
   None and initialized a fresh dictionary when needed.
 - Testing: Applicant data isolation test passed.
+
+## Bug 9: Incorrect database field mapping
+
+- Location: app/db.py - save_document()
+- Root cause: The SQL parameter order did not match
+  the database column order.
+- Fix: Corrected the order of applicant_name and
+  file_path in the INSERT statement parameters.
+- Testing: Both existing database tests passed.
