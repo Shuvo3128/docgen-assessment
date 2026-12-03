@@ -1,0 +1,25 @@
+# CHANGES
+
+## Bug 1: Incorrect module import
+
+- Location: app/services.py
+- Root cause: The package was incorrectly imported as
+  docx_tpl instead of docxtpl.
+- Fix: Changed the import to docxtpl.
+- Testing: Pytest successfully collected all 12 tests.
+
+## Bug 2: Incorrect date formatting
+
+- Location: app/utils.py - format_date()
+- Root cause: %M was used instead of %m, displaying
+  minutes instead of months.
+- Fix: Changed the date format to %d/%m/%Y.
+- Testing: Date formatting test passed.
+
+## Bug 3: Incorrect total calculation
+
+- Location: app/utils.py - calculate_total()
+- Root cause: The loop excluded the last item
+  because of range(len(items) - 1).
+- Fix: Changed the loop to include all items.
+- Testing: Total calculation test passed.
