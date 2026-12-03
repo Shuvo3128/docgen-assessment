@@ -139,3 +139,19 @@ End-to-end feature testing: Pending.
 - Legacy database migration and API testing pending.
 - Limitation: Monthly totals do not convert
   different currencies into a common currency.
+
+## Monthly report API integration
+
+- Location: app/main.py
+- Updated generate() to store application_date.
+- Added GET /reports/monthly with year validation.
+
+## Feature 5: Document download
+
+- Location: app/main.py
+- Added GET /documents/{id}/download.
+- Returns HTTP 404 for missing records or files.
+- Added file path validation for security.
+- Used FileResponse to download Word documents.
+- Regression testing: All 14 tests passed.
+- End-to-end API testing: Pending.
