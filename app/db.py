@@ -22,22 +22,66 @@ def init_db(db_path=None):
             applicant_name TEXT NOT NULL,
             file_path TEXT NOT NULL,
             total_amount REAL NOT NULL,
-            created_at TEXT NOT NULL
+            created_at TEXT NOT NULL,
+            application_date TEXT
         )
         """
     )
+
+    # Migrate the existing database without deleting records.
+    columns = [
+        row["name"]
+        for row in conn.execute(
+            "PRAGMA table_info(documents)"
+        ).fetchall()
+    ]
+
+    if "application_date" not in columns:
+        conn.execute(
+            "ALTER TABLE documents ADD COLUMN application_date TEXT"
+        )
+
+    # Use created_at date for existing records.
+    conn.execute(
+        """
+        UPDATE documents
+        SET application_date = substr(created_at, 1, 10)
+        WHERE application_date IS NULL
+        """
+    )
+
     conn.commit()
     conn.close()
 
 
-def save_document(applicant_name, file_path, total_amount, db_path=None):
+def save_document(
+    applicant_name,
+    file_path,
+    total_amount,
+    db_path=None,
+    application_date=None,
+):
     """Insert a record and return its new id."""
     conn = get_connection(db_path)
+
+    created_at = datetime.now().isoformat()
+
+    if application_date is None:
+        application_date = created_at[:10]
+
     cur = conn.execute(
-        "INSERT INTO documents (applicant_name, file_path, total_amount, created_at) "
-        "VALUES (?, ?, ?, ?)",
-        (applicant_name, file_path, total_amount, datetime.now().isoformat()),
+        "INSERT INTO documents "
+        "(applicant_name, file_path, total_amount, created_at, application_date) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (
+            applicant_name,
+            file_path,
+            total_amount,
+            created_at,
+            application_date,
+        ),
     )
+
     conn.commit()
     new_id = cur.lastrowid
     conn.close()
@@ -63,6 +107,47 @@ def search_documents(name, db_path=None):
 
 def get_document(doc_id, db_path=None):
     conn = get_connection(db_path)
-    row = conn.execute("SELECT * FROM documents WHERE id = ?", (doc_id,)).fetchone()
+    row = conn.execute(
+        "SELECT * FROM documents WHERE id = ?",
+        (doc_id,),
+    ).fetchone()
     conn.close()
     return dict(row) if row else None
+
+
+def monthly_report(year, db_path=None):
+    """Return document counts and total amounts for each month."""
+    conn = get_connection(db_path)
+
+    rows = conn.execute(
+        """
+        WITH RECURSIVE months(month_number) AS (
+            SELECT 1
+            UNION ALL
+            SELECT month_number + 1
+            FROM months
+            WHERE month_number < 12
+        ),
+        calendar AS (
+            SELECT printf('%04d-%02d', ?, month_number) AS month
+            FROM months
+        )
+        SELECT
+            calendar.month AS month,
+            COUNT(documents.id) AS document_count,
+            COALESCE(
+                ROUND(SUM(documents.total_amount), 2),
+                0
+            ) AS total_amount
+        FROM calendar
+        LEFT JOIN documents
+            ON substr(documents.application_date, 1, 7)
+                = calendar.month
+        GROUP BY calendar.month
+        ORDER BY calendar.month
+        """,
+        (year,),
+    ).fetchall()
+
+    conn.close()
+    return [dict(r) for r in rows]

@@ -122,3 +122,20 @@
 
 Regression testing: All 14 tests passed.
 End-to-end feature testing: Pending.
+
+## Feature 4: Database migration and monthly report
+
+- Location: app/db.py
+- Added application_date to the database schema.
+- Implemented automatic migration using ALTER TABLE.
+- Preserved existing database records.
+- Used created_at dates to backfill legacy records.
+- Updated save_document() to store application_date.
+- Added monthly_report() using SQL COUNT, SUM
+  and GROUP BY.
+- Included all 12 months, with zero values for
+  months without documents.
+- Testing: All 14 regression tests passed.
+- Legacy database migration and API testing pending.
+- Limitation: Monthly totals do not convert
+  different currencies into a common currency.
