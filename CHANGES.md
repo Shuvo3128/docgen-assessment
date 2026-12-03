@@ -98,3 +98,27 @@
 - Fix: Corrected the template variable to
   item.amount_display.
 - Testing: Template variable test passed.
+
+# New Features
+
+## Feature 1: Optional reference number
+
+- Added an optional reference_number field.
+- Updated the template context.
+- Added conditional paragraph rendering in Word.
+
+## Feature 2: Currency support
+
+- Added an optional currency field, defaulting to BDT.
+- Added currency formatting for fee amounts and totals.
+- Preserved existing context variables for compatibility.
+
+## Feature 3: Input validation
+
+- Prevented empty item lists.
+- Required positive, finite amounts.
+- Validated ISO application dates.
+- Rejected future dates.
+
+Regression testing: All 14 tests passed.
+End-to-end feature testing: Pending.

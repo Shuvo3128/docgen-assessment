@@ -18,26 +18,47 @@ def build_context(data, context=None):
         context = {}
 
     context["applicant_name"] = data["applicant_name"].strip()
+    context["reference_number"] = data.get("reference_number")
+    context["currency"] = data.get("currency", "BDT")
+
     context["address"] = (data.get("address") or "").strip()
     context["application_date"] = format_date(data["application_date"])
+
     if data["is_priority"] == True:
         context["is_priority"] = True
     else:
         context["is_priority"] = False
+
     if data.get("remarks"):
         context["remarks"] = data["remarks"]
+
     items = []
+
     for item in data["items"]:
         new_item = {}
         new_item["description"] = item["description"]
         new_item["amount"] = item["amount"]
         new_item["amount_display"] = format_amount(item["amount"])
+
+        new_item["amount_with_currency"] = (
+            f'{context["currency"]} {new_item["amount_display"]}'
+        )
+
         items.append(new_item)
+
     context["items"] = items
+
     total = calculate_total(data["items"])
+
     context["total"] = total
     context["total_display"] = format_amount(total)
+
+    context["total_with_currency"] = (
+        f'{context["currency"]} {context["total_display"]}'
+    )
+
     context["item_count"] = len(data["items"])
+
     return context
 
 
@@ -54,12 +75,23 @@ def render_document(context):
 def convert_to_pdf(docx_path):
     """Convert a .docx file to PDF with LibreOffice (if installed). Returns the PDF path or None."""
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
+
     if not soffice:
         return None
+
     subprocess.run(
-        [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(Path(docx_path).parent), str(docx_path)],
+        [
+            soffice,
+            "--headless",
+            "--convert-to",
+            "pdf",
+            "--outdir",
+            str(Path(docx_path).parent),
+            str(docx_path),
+        ],
         check=True,
         capture_output=True,
     )
+
     pdf_path = Path(docx_path).with_suffix(".pdf")
     return pdf_path if pdf_path.exists() else None
