@@ -155,3 +155,41 @@ End-to-end feature testing: Pending.
 - Used FileResponse to download Word documents.
 - Regression testing: All 14 tests passed.
 - End-to-end API testing: Pending.
+
+# Project Understanding
+
+1. The FastAPI /generate endpoint receives applicant data as JSON.
+2. Pydantic models validate the incoming request.
+3. The request is converted into a Python dictionary.
+4. build_context() prepares applicant details, formatted dates,
+   fee amounts and calculated totals.
+5. render_document() renders the Word template using docxtpl.
+6. The generated document is saved in the output directory.
+7. save_document() stores document metadata in SQLite.
+8. The API returns the document ID, file path and total.
+9. Original design risks included shared mutable dictionaries,
+   SQL injection, filename collisions and incorrect calculations.
+10. Remaining risks include repeated-name file overwrites,
+    missing authentication and mixed-currency report totals.
+
+    # Final Verification Results
+
+- Automated tests: 14 out of 14 passed.
+- FastAPI server startup: Successful.
+- DOCX generation from request_new_fields.json: Successful.
+- Reference number and USD currency rendering: Verified.
+- Generated document total: USD 40.75.
+- Invalid request: HTTP 422 with validation details.
+- Existing document download: HTTP 200.
+- Non-existing document download: HTTP 404.
+- Legacy database record count: 6.
+- Record count after migration and generation: 7.
+- Records with missing application dates: 0.
+- Monthly report endpoint: Successfully returned JSON.
+
+## Known Limitations
+
+- Repeated applicant names may overwrite existing files.
+- Monthly totals do not convert different currencies.
+- PDF and AI summary bonus features were not implemented.
+- Full legacy record-by-record comparison is pending.
