@@ -3,6 +3,7 @@
 import re
 from datetime import datetime
 from decimal import Decimal
+import hashlib
 
 
 def calculate_total(items):
@@ -27,4 +28,11 @@ def format_date(date_string):
 def safe_filename(applicant_name):
     """Build a safe .docx file name from the applicant's name."""
     name = re.sub(r"[^A-Za-z0-9]+", "_", applicant_name).strip("_")
+
+    if not name or not applicant_name.isascii():
+        unique_id = hashlib.sha256(
+            applicant_name.encode("utf-8")
+        ).hexdigest()[:16]
+        name = f"applicant_{unique_id}"
+
     return f"{name}.docx"

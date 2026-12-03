@@ -41,3 +41,12 @@
 - Fix: Used comma-separated formatting with two
   decimal places.
 - Testing: Amount formatting test passed.
+
+## Bug 6: Bangla filename collision
+
+- Location: app/utils.py - safe_filename()
+- Root cause: ASCII-only filtering removed Bangla
+  characters and produced identical empty filenames.
+- Fix: Used SHA-256 hashing to generate distinct
+  filenames for different non-ASCII names.
+- Testing: Filename tests passed.
